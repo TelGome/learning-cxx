@@ -36,7 +36,9 @@ ColorEnum convert_by_pun(Color c) {
     };
 
     TypePun pun;
+    pun.c = c;
     // TODO: 补全类型双关转换
+    // 比如说int 和 float就是两种无关的类型，两者逐比特转换需要类型双关
 
     return pun.e;
 }

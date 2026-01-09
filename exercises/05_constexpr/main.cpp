@@ -10,7 +10,7 @@ constexpr unsigned long long fibonacci(int i) {
             return fibonacci(i - 1) + fibonacci(i - 2);
     }
 }
-
+// 求值顺序：如果一个函数有多个参数，那么求值顺序是未定义的。比如fibonacci(4)，可能先算fibonacci(3)，也可能先算fibonacci(2)
 int main(int argc, char **argv) {
     constexpr auto FIB20 = fibonacci(20);
     ASSERT(FIB20 == 6765, "fibonacci(20) should be 6765");
@@ -18,8 +18,8 @@ int main(int argc, char **argv) {
 
     // TODO: 观察错误信息，修改一处，使代码编译运行
     // PS: 编译运行，但是不一定能算出结果……
-    constexpr auto ANS_N = 90;
-    constexpr auto ANS = fibonacci(ANS_N);
+    constexpr auto ANS_N = 20;
+    const auto ANS = fibonacci(ANS_N);//constexpr 是“能力上限很低的编译期计算”，一旦计算量过大，编译器会直接拒绝。
     std::cout << "fibonacci(" << ANS_N << ") = " << ANS << std::endl;
 
     return 0;

@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for (int i = 0; i < 4; i++) {
+            shape[i] = shape_[i];
+            size *= shape[i];//在张量（Tensor）的计算中，总元素数量是通过所有维度的乘积来计算的，而不是它们的和。
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +32,36 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        for (int i = 0; i < 4; i++) {
+            if (others.shape[i] != 1 && others.shape[i] != shape[i]) {
+                throw std::invalid_argument("Incompatible shapes for broadcasting");
+            }
+        }
+        
+        // 计算每个维度上的步长
+        unsigned int strides[4] = {1, 1, 1, 1};
+        unsigned int other_strides[4] = {1, 1, 1, 1};
+        
+        for (int i = 3; i >= 0; i--) {
+            if (i < 3) strides[i] = strides[i+1] * shape[i+1];
+            if (i < 3) other_strides[i] = other_strides[i+1] * others.shape[i+1];
+        }
+        
+        // 遍历所有元素进行加法
+        for (int n = 0; n < shape[0]; n++) {
+            for (int c = 0; c < shape[1]; c++) {
+                for (int h = 0; h < shape[2]; h++) {
+                    for (int w = 0; w < shape[3]; w++) {
+                        unsigned int idx = n * strides[0] + c * strides[1] + h * strides[2] + w * strides[3];
+                        unsigned int other_idx = (n % others.shape[0]) * other_strides[0] + 
+                                               (c % others.shape[1]) * other_strides[1] + 
+                                               (h % others.shape[2]) * other_strides[2] + 
+                                               (w % others.shape[3]) * other_strides[3];
+                        data[idx] += others.data[other_idx];
+                    }
+                }
+            }
+        }
         return *this;
     }
 };

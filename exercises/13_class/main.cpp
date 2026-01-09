@@ -15,10 +15,15 @@ class Fibonacci {
 public:
     // TODO: 实现构造器
     // Fibonacci()
+    Fibonacci(): cached(1) {
+        cache[0] = 0;
+        cache[1] = 1;
+    }//私有成员只能在类内部访问，在 C++ 中，成员变量只能通过构造器初始化，不能在类体中直接写赋值语句。
+    // Fibonacci(): cache{0,1}, cached(0){}
 
     // TODO: 实现正确的缓存优化斐波那契计算
     size_t get(int i) {
-        for (; false; ++cached) {
+        for (cached = 2; cached <= i; ++cached) {
             cache[cached] = cache[cached - 1] + cache[cached - 2];
         }
         return cache[i];
